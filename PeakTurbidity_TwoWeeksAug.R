@@ -147,8 +147,8 @@ lm_r2    <- round(lm_sum$r.squared, 2)
 
 lm_label <- paste0(
   "slope = ", lm_slope, " m yr^-1",
-  ",  p = ", lm_p,
-  ",  R² = ", lm_r2
+  "\np = ", lm_p,
+  ", R² = ", lm_r2
 )
 
 cat("\nLinear regression — peak depth ~ year:\n")
@@ -333,9 +333,9 @@ p_intensity <- ggplot(peak_turb,
   ) +
   
   labs(
-    title = "Peak turbidity intensity by year",
+    title = "Maximum turbidity",
     x = "Year",
-    y = "Peak turbidity (FNU)"
+    y = "Maxiumum turbidity (FNU)"
   ) +
   
   scale_fill_manual(values = year_colors, name = "Year") +
@@ -385,7 +385,18 @@ p_depth <- ggplot(peak_turb,
     label.size = 0.2,
     color = "gray20"
   ) +
-  
+  annotate(
+    "label",
+    x = 2020,
+    y = 0.95,
+    label = lm_label,
+    size = 3.8,
+    color = "gray20",
+    fill = "white",
+    alpha = 0.9,
+    label.size = 0.25,
+    hjust = 0.5
+  ) +
   scale_y_reverse(
     limits = c(2.5, 0.75),
     breaks = seq(0.75, 2.5, 0.25)
@@ -399,9 +410,9 @@ p_depth <- ggplot(peak_turb,
   scale_fill_manual(values = year_colors, name = "Year") +
   
   labs(
-    title = "Peak position",
+    title = "Depth of maximum turbidity",
     x = "Year",
-    y = "Peak depth (m)"
+    y = "Depth of maximum turbidity (m)"
   ) +
   
   theme_profile +
@@ -432,8 +443,8 @@ lm_int_r2 <- round(
 
 lm_int_label <- paste0(
   "slope = ", lm_int_slope, " FNU yr^-1",
-  ",  p = ", lm_int_p,
-  ",  R² = ", lm_int_r2
+  "\np = ", lm_int_p,
+  ", R² = ", lm_int_r2
 )
 
 cat("\nLinear regression — peak intensity ~ year:\n")
@@ -515,15 +526,15 @@ p_intensity <- ggplot(
   
   annotate(
     "label",
-    x = mean(range(peak_turb$year_num)),
+    x = 2025,
     y = 5.7,
     label = lm_int_label,
-    size = 4.0,
+    size = 3.8,
     color = "gray20",
     fill = "white",
-    alpha = 0.85,
+    alpha = 0.9,
     label.size = 0.25,
-    hjust = 0.5
+    hjust = 1
   ) +
   
   scale_y_continuous(
@@ -539,9 +550,9 @@ p_intensity <- ggplot(
   scale_fill_manual(values = year_colors, name = "Year") +
   
   labs(
-    title = "Peak intensity",
+    title = "Maximum turbidity",
     x = "Year",
-    y = "Peak turbidity (FNU)"
+    y = "Maximum turbidity (FNU)"
   ) +
   
   theme_profile +
@@ -555,7 +566,7 @@ p_intensity <- ggplot(
 peak_characteristics <- p_depth + p_intensity +
   
   plot_annotation(
-    title = "The Chlorobium-associated turbidity peak is shifting and weakening",
+    title = "The turbidity peak is shifting and weakening",
     subtitle = "Latest August sampling date, 2018–2026",
     theme = theme(
       plot.title = element_text(
@@ -573,3 +584,59 @@ peak_characteristics <- p_depth + p_intensity +
 
 print(peak_characteristics)
 
+
+###############################################
+
+# -------------------------------------------------------
+# Set legends
+# -------------------------------------------------------
+
+# Keep the Year legend on p_zoom
+p_zoom <- p_zoom +
+  theme(legend.position = "right")
+
+# Remove legends from the other plots
+p_full <- p_full +
+  theme(legend.position = "none")
+
+p_depth <- p_depth +
+  theme(legend.position = "none")
+
+p_intensity <- p_intensity +
+  theme(legend.position = "none")
+
+
+# -------------------------------------------------------
+# Make individual panels more vertical
+# -------------------------------------------------------
+
+p_full <- p_full +
+  theme(aspect.ratio = 1.3)
+
+p_zoom <- p_zoom +
+  theme(aspect.ratio = 1.3)
+
+p_depth <- p_depth +
+  theme(aspect.ratio = 0.7)
+
+p_intensity <- p_intensity +
+  theme(aspect.ratio = 0.7)
+
+
+# -------------------------------------------------------
+# FINAL FIGURE 4
+# -------------------------------------------------------
+
+figure4 <- (p_full + p_zoom) /
+  (p_depth + p_intensity) +
+  
+  plot_layout(
+    heights = c(1, 1),
+    guides = "collect"
+  ) +
+  
+  plot_annotation(
+    tag_levels = "A"
+  )
+
+print(figure4)
